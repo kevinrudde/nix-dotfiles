@@ -34,6 +34,11 @@
 
     # No nixpkgs follows: the nkl-sofka cache is built against sofka's own pin.
     sofka.url = "github:nklmilojevic/sofka";
+
+    tuxpods = {
+      url = "github:kevinrudde/tuxpods";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -47,6 +52,7 @@
     , mac-app-util
     , nixgl
     , sofka
+    , tuxpods
     , ...
     }:
     let
@@ -54,7 +60,7 @@
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
       extraArgs = {
         inputs = {
-          inherit sops-nix catppuccin mac-app-util nixgl sofka;
+          inherit sops-nix catppuccin mac-app-util nixgl sofka tuxpods;
         };
       };
       mkPkgs = system: import nixpkgs {

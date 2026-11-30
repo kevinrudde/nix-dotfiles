@@ -14,6 +14,11 @@ in
       default = true;
       description = "Show the GitHub pull request widget in the bar.";
     };
+    airpodsWidget = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Show the AirPods widget in the bar. Needs the tuxpods daemon.";
+    };
     claudeUsageWidget = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -31,6 +36,7 @@ in
     Singleton {
         readonly property bool githubWidget: ${lib.boolToString config.quickshell.githubWidget}
         readonly property bool claudeUsageWidget: ${lib.boolToString config.quickshell.claudeUsageWidget}
+        readonly property bool airpodsWidget: ${lib.boolToString config.quickshell.airpodsWidget}
     }
   '';
 

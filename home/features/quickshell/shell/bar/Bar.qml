@@ -139,6 +139,16 @@ PanelWindow {
                 barScreen: root.screen
             }
 
+            Loader {
+                active: HostFeatures.airpodsWidget
+                visible: active && AirPods.connected
+                Layout.alignment: Qt.AlignVCenter
+
+                sourceComponent: AirPodsWidget {
+                    barScreen: root.screen
+                }
+            }
+
             ConnectivityWidget {
                 Layout.alignment: Qt.AlignVCenter
                 barScreen: root.screen

@@ -572,7 +572,8 @@
         "nixgl": "nixgl",
         "nixpkgs": "nixpkgs_7",
         "sofka": "sofka",
-        "sops-nix": "sops-nix"
+        "sops-nix": "sops-nix",
+        "tuxpods": "tuxpods"
       }
     },
     "sofka": {
@@ -693,6 +694,26 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "tuxpods": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796054856,
+        "narHash": "sha256-S6IIcnTXF/J2H0X/H5QeuiTpQa8eYLJ1TrFKQVfEoZ0=",
+        "owner": "kevinrudde",
+        "repo": "tuxpods",
+        "rev": "8060c97139f956149424f4a5f784268301882247",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kevinrudde",
+        "repo": "tuxpods",
         "type": "github"
       }
     }

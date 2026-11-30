@@ -9,6 +9,7 @@
     ./features/quickshell
     ./features/speaker-tuning
     ./features/theme
+    ./features/tuxpods
     ./features/vicinae
   ];
 
@@ -18,6 +19,8 @@
   nixpkgs.config.allowUnfree = true;
 
   targets.genericLinux.enable = true;
+
+  quickshell.airpodsWidget = true;
 
   programs.ghostty.settings = {
     mouse-scroll-multiplier = "precision:0.1,discrete:1";

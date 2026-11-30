@@ -169,14 +169,20 @@ Singleton {
         return name.indexOf("easyeffects") >= 0 || name.indexOf("xps16_speaker_tuning") >= 0;
     }
 
+    // Spotifast's Soloist filter sink: it is the player's own routing, not a
+    // device to switch to.
+    function isSoloist(node: PwNode): bool {
+        return String(node ? node.name : "").toLowerCase().indexOf("soloist") >= 0;
+    }
+
     // Streams are individual applications and monitors are loopbacks of a sink;
     // neither is something to switch the default device to.
     function isOutput(node: PwNode): bool {
-        return !!(node && node.audio && node.isSink && !node.isStream && !root.isMonitor(node) && !root.isEasyEffects(node));
+        return !!(node && node.audio && node.isSink && !node.isStream && !root.isMonitor(node) && !root.isEasyEffects(node) && !root.isSoloist(node));
     }
 
     function isInput(node: PwNode): bool {
-        return !!(node && node.audio && !node.isSink && !node.isStream && !root.isMonitor(node) && !root.isEasyEffects(node));
+        return !!(node && node.audio && !node.isSink && !node.isStream && !root.isMonitor(node) && !root.isEasyEffects(node) && !root.isSoloist(node));
     }
 
     function sorted(nodes: var): var {
