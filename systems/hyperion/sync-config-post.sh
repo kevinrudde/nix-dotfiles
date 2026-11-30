@@ -124,3 +124,10 @@ if target_changed /etc/nix/nix.custom.conf; then
   run_as_root systemctl restart nix-daemon.service
   echo "Restarted nix-daemon (nix.custom.conf)"
 fi
+
+# Flatpak apps reach the keyring through the Secret portal. The portal reads
+# its backend config only at startup.
+if target_changed /etc/xdg-desktop-portal/hyprland-portals.conf; then
+  systemctl --user restart xdg-desktop-portal.service || true
+  echo "Restarted xdg-desktop-portal (Secret backend)"
+fi
