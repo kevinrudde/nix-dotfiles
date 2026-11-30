@@ -32,6 +32,9 @@
   # release notes.
   home.stateVersion = "23.05"; # Please read the comment before changing.
 
+  # home-manager master tracks nixpkgs-unstable; its release number lags after nixpkgs bumps.
+  home.enableNixpkgsReleaseCheck = false;
+
   # catppuccin/nix is switching `catppuccin.enable` into a global on/off toggle
   # and introducing `catppuccin.autoEnable` for auto-enrolling all ports. GTK/Qt
   # theming is configured manually (see home/deimos.nix), so keep auto-enroll off
