@@ -19,6 +19,7 @@ ttf-jetbrains-mono-nerd
 
 # Core Wayland desktop tools
 ghostty
+zellij
 foot
 vicinae-bin
 fuzzel
