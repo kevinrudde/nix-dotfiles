@@ -40,17 +40,25 @@ case "$action" in
 
     case "$provider" in
       dhcp)
-        nmcli connection modify "$connection" ipv4.ignore-auto-dns no ipv4.dns ""
+        nmcli connection modify "$connection" \
+          ipv4.ignore-auto-dns no ipv4.dns "" \
+          ipv6.ignore-auto-dns no ipv6.dns ""
         ;;
       cloudflare)
-        nmcli connection modify "$connection" ipv4.ignore-auto-dns yes ipv4.dns "1.1.1.1 1.0.0.1"
+        nmcli connection modify "$connection" \
+          ipv4.ignore-auto-dns yes ipv4.dns "1.1.1.1 1.0.0.1" \
+          ipv6.ignore-auto-dns yes ipv6.dns "2606:4700:4700::1111 2606:4700:4700::1001"
         ;;
       google)
-        nmcli connection modify "$connection" ipv4.ignore-auto-dns yes ipv4.dns "8.8.8.8 8.8.4.4"
+        nmcli connection modify "$connection" \
+          ipv4.ignore-auto-dns yes ipv4.dns "8.8.8.8 8.8.4.4" \
+          ipv6.ignore-auto-dns yes ipv6.dns "2001:4860:4860::8888 2001:4860:4860::8844"
         ;;
       custom)
         [[ -n "$custom" ]] || exit 2
-        nmcli connection modify "$connection" ipv4.ignore-auto-dns yes ipv4.dns "$custom"
+        nmcli connection modify "$connection" \
+          ipv4.ignore-auto-dns yes ipv4.dns "$custom" \
+          ipv6.ignore-auto-dns yes ipv6.dns ""
         ;;
       *)
         exit 2
