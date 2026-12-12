@@ -65,21 +65,22 @@ install_rootfs_file() {
   local target_file="/$relative_path"
   local mode
 
-  if [[ -d "$target_file" && ! -L "$target_file" ]]; then
+  if run_as_root test -d "$target_file" && ! run_as_root test -L "$target_file"; then
     echo "$target_file is a directory, refusing to replace it" >&2
     exit 1
   fi
 
   mode="$(stat -Lc '%a' "$source_file")"
 
-  if [[ -f "$target_file" && ! -L "$target_file" ]] && cmp -s "$source_file" "$target_file"; then
+  if run_as_root test -f "$target_file" && ! run_as_root test -L "$target_file" \
+    && run_as_root cmp -s "$source_file" "$target_file"; then
     run_as_root chown root:root "$target_file"
     run_as_root chmod "$mode" "$target_file"
     echo "Current $target_file"
     return 1
   fi
 
-  if [[ -L "$target_file" ]]; then
+  if run_as_root test -L "$target_file"; then
     run_as_root rm -f "$target_file"
   fi
 

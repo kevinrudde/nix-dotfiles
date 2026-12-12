@@ -11,6 +11,7 @@
     ./features/theme
     ./features/tuxpods
     ./features/vicinae
+    ./features/wow-sync
     ./features/zellij
   ];
 
