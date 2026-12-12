@@ -44,6 +44,10 @@ mesa
 vulkan-intel
 intel-media-driver
 
+# Local LLM inference (llama.cpp, Vulkan backend on the Arc iGPU)
+llama-cpp
+ggml-vulkan
+
 # Qt Wayland support
 qt5-wayland
 qt6-wayland
@@ -76,9 +80,6 @@ thermald
 # Panther Lake platform firmware is still moving quickly -- worth being able to
 # check for updates without booting Windows.
 fwupd
-
-# MySQL CLI tools, pinned to the 8.0 client series (AUR)
-mysql-clients80
 
 # Apps
 1password

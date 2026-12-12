@@ -21,6 +21,8 @@
 
   targets.genericLinux.enable = true;
 
+  home.packages = [ pkgs.mysql84 ];
+
   quickshell.airpodsWidget = true;
 
   programs.ghostty.settings = {
