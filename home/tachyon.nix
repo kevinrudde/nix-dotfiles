@@ -8,6 +8,7 @@
     ./features/quickshell
     ./features/theme
     ./features/vicinae
+    ./features/wow-sync
   ];
 
   home.username = "kevin";

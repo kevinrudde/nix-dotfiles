@@ -44,3 +44,12 @@ if [ -x "$target_shell" ]; then
     echo "Set $target_user's login shell to $target_shell"
   fi
 fi
+
+# `wowsync` (home/features/wow-sync) runs `tailscale switch|up|down` as the
+# user, which tailscaled only allows for root or the configured operator.
+# `debug prefs` fails for a non-operator user, so a failure reads as "not set".
+if systemctl is-active --quiet tailscaled.service \
+  && ! tailscale debug prefs 2>/dev/null | grep -q "\"OperatorUser\": \"$target_user\""; then
+  run_as_root tailscale set --operator="$target_user"
+  echo "Set tailscale operator to $target_user"
+fi
