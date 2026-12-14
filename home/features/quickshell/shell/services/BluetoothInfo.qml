@@ -49,6 +49,10 @@ Singleton {
         return root.connectedDevices.length > 0 ? Theme.success : Theme.primary;
     }
 
+    readonly property string connectedSummary: root.connectedDevices
+        .map(device => root.deviceName(device) + (device.batteryAvailable ? " " + root.batteryText(device) : ""))
+        .join(", ")
+
     function deviceName(device: BluetoothDevice): string {
         return device ? (device.name || device.deviceName || device.address || "Unknown") : "Unknown";
     }
@@ -73,6 +77,11 @@ Singleton {
             || device.state === BluetoothDeviceState.Disconnecting));
     }
 
+    // BlueZ reports 0..1, and only for devices that expose a Battery1 interface.
+    function batteryText(device: BluetoothDevice): string {
+        return device && device.batteryAvailable ? Math.round(device.battery * 100) + "%" : "";
+    }
+
     function detail(device: BluetoothDevice): string {
         if (!device)
             return "";
@@ -87,6 +96,9 @@ Singleton {
             parts.push("paired");
         else
             parts.push("new");
+
+        if (device.connected && device.batteryAvailable)
+            parts.push(root.batteryText(device));
 
         if (device.trusted)
             parts.push("trusted");
