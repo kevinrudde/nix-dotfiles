@@ -3,6 +3,11 @@ pi = "latest"
 pnpm = "latest"
 terraform = "latest"
 terragrunt = "latest"
+"go:golang.org/x/tools/gopls" = "latest"
+claude-code = "latest"
+
+[settings]
+minimum_release_age_excludes = ["claude-code"]
 
 [settings.github]
 credential_command = "gh auth token --hostname \"$MISE_CREDENTIAL_HOST\""
