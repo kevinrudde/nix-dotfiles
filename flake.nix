@@ -39,6 +39,12 @@
       url = "github:kevinrudde/tuxpods";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Private repository: the GitHub API token of nix.conf does not reach it, SSH does.
+    spindle = {
+      url = "git+ssh://git@github.com/kevinrudde/spindle";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -53,6 +59,7 @@
     , nixgl
     , sofka
     , tuxpods
+    , spindle
     , ...
     }:
     let
@@ -60,7 +67,7 @@
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
       extraArgs = {
         inputs = {
-          inherit sops-nix catppuccin mac-app-util nixgl sofka tuxpods;
+          inherit sops-nix catppuccin mac-app-util nixgl sofka tuxpods spindle;
         };
       };
       mkPkgs = system: import nixpkgs {

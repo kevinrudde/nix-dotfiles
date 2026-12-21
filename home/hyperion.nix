@@ -9,6 +9,7 @@
     ./features/quickshell
     ./features/speaker-tuning
     ./features/theme
+    ./features/spindle
     ./features/tuxpods
     ./features/vicinae
     ./features/wow-sync

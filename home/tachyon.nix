@@ -6,6 +6,7 @@
     ./features/ghostty
     ./features/hypr
     ./features/quickshell
+    ./features/spindle
     ./features/theme
     ./features/vicinae
     ./features/wow-sync
