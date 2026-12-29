@@ -18,6 +18,10 @@ DIRECTORY_CHANGERS = {"cd", "pushd", "popd", "chdir"}
 RM_PATHS = {"rm", "/bin/rm", "/usr/bin/rm"}
 SHORT_FLAGS = re.compile(r"^-[rRfvd]+$")
 LONG_FLAGS = {"--recursive", "--force", "--verbose", "--dir"}
+VARIABLE = re.compile(r"\$(?:(\w+)|\{(\w+)\})")
+STATIC_VALUE = re.compile(r"[\w./+@%:,-]+")
+COMPOUND = {"if", "then", "else", "elif", "while", "until", "for", "case", "select", "function", "{", "!"}
+OPAQUE_ASSIGNERS = {"source", ".", "eval"}
 
 
 class Ask(Exception):
@@ -54,6 +58,17 @@ def strip_heredoc_bodies(command):
     return "\n".join(kept), stripped
 
 
+def substitution_bodies(command):
+    bodies = command.split("`")[1::2]
+    for match in re.finditer(r"\$\(", command):
+        depth, end = 1, match.end()
+        while end < len(command) and depth:
+            depth += {"(": 1, ")": -1}.get(command[end], 0)
+            end += 1
+        bodies.append(command[match.end():end if depth else end - 1])
+    return bodies
+
+
 def split_segments(command):
     lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|()<>\n")
     lexer.whitespace = " \t\r"
@@ -64,18 +79,54 @@ def split_segments(command):
     except ValueError as error:
         raise Ask(f"unparsable command ({error})")
 
-    segments, current = [], []
+    segments, current, before = [], [], ""
     for token in tokens:
         is_redirect = "<" in token or ">" in token
         if not is_redirect and token and set(token) <= set(";&|()\n"):
             if current:
-                segments.append(current)
-            current = []
+                segments.append((before, current, token))
+                current, before = [], token
+            else:
+                before += token
         else:
             current.append((token, is_redirect))
     if current:
-        segments.append(current)
+        segments.append((before, current, ""))
     return segments
+
+
+def count_writes(name, command):
+    return len(re.findall(rf"(?:^|[\s;&|()'\"]){name}(?=$|[\s;&|()+=\[\"'])", command))
+
+
+def expand(word, variables):
+    if "HOME" in variables and (word == "~" or word.startswith("~/")):
+        word = variables["HOME"] + word[1:]
+    return VARIABLE.sub(lambda match: variables.get(match[1] or match[2], match[0]), word)
+
+
+def environment_variables(command):
+    return {
+        name: os.environ[name]
+        for name in ("HOME", "TMPDIR")
+        if os.environ.get(name) and not count_writes(name, command)
+    }
+
+
+def runs_unconditionally(before, after):
+    return set(before) <= set(";\n") and (set(after) <= set(";\n") or after.strip("\n") == "&&")
+
+
+def learn_assignments(words, command, variables):
+    if words[:1] == ["export"]:
+        words = words[1:]
+    if not all(ASSIGNMENT.match(word) for word in words):
+        return
+    for word in words:
+        name, value = word.split("=", 1)
+        value = expand(value, variables)
+        if STATIC_VALUE.fullmatch(value) and count_writes(name, command) == 1:
+            variables[name] = value
 
 
 def split_redirects(segment):
@@ -111,7 +162,7 @@ def inside(path, root):
     return path != root and path.startswith(root.rstrip("/") + "/")
 
 
-def check_rm(args, cwd, roots, directory_changed):
+def check_rm(args, cwd, roots, directory_changed, variables):
     targets, options_done = [], False
     for arg in args:
         if not options_done and arg == "--":
@@ -124,9 +175,10 @@ def check_rm(args, cwd, roots, directory_changed):
     if not targets:
         raise Ask("no targets")
 
-    for target in targets:
+    for raw_target in targets:
+        target = expand(raw_target, variables)
         if any(char in target for char in "$`{}") or target.startswith("~"):
-            raise Ask(f"{target} depends on shell expansion")
+            raise Ask(f"{raw_target} depends on shell expansion")
         has_glob = any(char in target for char in "*?[")
         if has_glob and ".." in target.split("/"):
             raise Ask(f"{target} mixes a glob with ..")
@@ -148,23 +200,31 @@ def evaluate(command, cwd):
     roots = allowed_roots(cwd)
 
     command, heredocs_stripped = strip_heredoc_bodies(command)
-    if ("`" in command or "$(" in command) and RM_WORD.search(command):
+    if any(RM_WORD.search(body) for body in substitution_bodies(command)):
         raise Ask("rm inside a command substitution")
 
     only_rm, saw_rm, directory_changed = True, False, False
-    for segment in split_segments(command):
+    variables = environment_variables(command)
+    in_straight_line_code = "IFS=" not in command
+    for before, segment, after in split_segments(command):
         words, harmless_redirects = split_redirects(segment)
         if words[:1] == ["rtk"]:
             words = words[1:]
         if not words:
             continue
         head = words[0]
+        if head in OPAQUE_ASSIGNERS:
+            variables = {}
+        if head in COMPOUND or "(" in before:
+            in_straight_line_code = False
+        if in_straight_line_code and runs_unconditionally(before, after):
+            learn_assignments(words, command, variables)
 
         if head in RM_PATHS:
             saw_rm = True
             if not harmless_redirects:
                 only_rm = False
-            check_rm(words[1:], cwd, roots, directory_changed)
+            check_rm(words[1:], cwd, roots, directory_changed, variables)
             continue
 
         only_rm = False if head not in HARMLESS else only_rm

@@ -83,6 +83,13 @@
       "Bash(docker exec *)",
       "Bash(docker compose ps *)",
       "Bash(docker compose logs *)",
+      "Bash(docker rm *)",
+      "Bash(docker rmi *)",
+      "Bash(docker stop *)",
+      "Bash(docker kill *)",
+      "Bash(docker compose down *)",
+
+      "Bash(rmdir *)",
 
       "Bash(git status)",
       "Bash(git diff *)",
@@ -109,8 +116,6 @@
     ],
 
     "ask": [
-      "Bash(rmdir *)",
-
       "Bash(sudo *)",
 
       "Bash(git push *)",
@@ -122,12 +127,6 @@
       "Bash(git stash drop *)",
       "Bash(git branch -D *)",
       "Bash(git tag -d *)",
-
-      "Bash(docker rm *)",
-      "Bash(docker rmi *)",
-      "Bash(docker stop *)",
-      "Bash(docker kill *)",
-      "Bash(docker compose down *)",
 
       "Bash(kubectl apply *)",
       "Bash(kubectl create *)",
@@ -141,7 +140,16 @@
       "Bash(helm install *)",
       "Bash(helm upgrade *)",
       "Bash(helm rollback *)",
-      "Bash(helm uninstall *)"
+      "Bash(helm uninstall *)",
+
+      "Bash(rtk git push *)",
+      "Bash(rtk git stash drop *)",
+      "Bash(rtk git branch -D *)",
+      "Bash(rtk kubectl apply *)",
+      "Bash(rtk helm install *)",
+      "Bash(rtk helm upgrade *)",
+      "Bash(rtk helm rollback *)",
+      "Bash(rtk helm uninstall *)"
     ],
 
     "deny": [
