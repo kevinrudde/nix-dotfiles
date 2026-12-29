@@ -1,7 +1,7 @@
 keys:
   - &kevin age1xftwqsev8z3hg30n06yafyda54hz2k8qxn3wj0psj6uehys2047qmu6l5p
 creation_rules:
-  - path_regex: secrets/[^/]+\.(yaml|json|env|ini)$
+  - path_regex: secrets/[^/]+\.(yaml|json|env|ini|conf)$
     key_groups:
     - age:
       - *kevin

@@ -145,6 +145,23 @@ detail-level switch anymore.
   with the other. Bluetooth is the default tab — it sees more day-to-day use
   than switching networks does.
 
+## VPN switch
+
+The network tab picks one of Off, WARP or AirVPN. They are exclusive because
+WARP's policy route would swallow AirVPN's traffic. Tailscale stays up in every
+mode.
+
+AirVPN's WireGuard config is the sops file `home/features/secrets/airvpn.conf`.
+Without it the AirVPN chip is disabled. Generate a config with IPv4 and IPv6 at
+AirVPN, then encrypt it from the repository root and delete the download:
+
+```bash
+sops encrypt --filename-override home/features/secrets/airvpn.conf \
+  --input-type binary --output-type binary ~/Downloads/AirVPN.conf \
+  > home/features/secrets/airvpn.conf
+git add -N home/features/secrets/airvpn.conf
+```
+
 ## Working on it
 
 Run straight from the repository, without a rebuild:

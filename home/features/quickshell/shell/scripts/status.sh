@@ -7,7 +7,7 @@ set -uo pipefail
 network_json() {
   local line device type state connection signal tooltip
 
-  line="$(nmcli -t -f DEVICE,TYPE,STATE,CONNECTION dev status 2>/dev/null | awk -F: '$3 == "connected" && $2 != "loopback" { print; exit }')"
+  line="$(nmcli -t -f DEVICE,TYPE,STATE,CONNECTION dev status 2>/dev/null | awk -F: '$3 == "connected" && ($2 == "wifi" || $2 == "ethernet") { print; exit }')"
 
   if [[ -z "$line" ]]; then
     jq -n '{type: "", signal: 0, tooltip: "Disconnected", connected: false}'
@@ -32,8 +32,26 @@ network_json() {
     '{type: $type, signal: $signal, tooltip: $tooltip, connected: true}'
 }
 
+vpn_json() {
+  local mode="off" warp=false airvpn=false
+
+  [[ -e "${XDG_CONFIG_HOME:-$HOME/.config}/sops-nix/secrets/airvpn.conf" ]] && airvpn=true
+
+  if command -v warp-cli >/dev/null 2>&1; then
+    warp=true
+    warp-cli status 2>/dev/null | grep -qE 'Status update: Connect(ed|ing)' && mode=warp
+  fi
+
+  nmcli -t -f NAME connection show --active 2>/dev/null | grep -qx airvpn && mode=airvpn
+
+  jq -n --arg mode "$mode" --argjson warp "$warp" --argjson airvpn "$airvpn" \
+    '{mode: $mode, warp: $warp, airvpn: $airvpn}'
+}
+
 jq -n \
   --argjson network "$(network_json)" \
+  --argjson vpn "$(vpn_json)" \
   '{
-    network: $network
+    network: $network,
+    vpn: $vpn
   }'

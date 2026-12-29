@@ -22,6 +22,7 @@ Pill {
     implicitWidth: contentRow.implicitWidth + root.horizontalPadding * 2
     tooltip: "Bluetooth: " + (!BluetoothInfo.powered ? "off" : BluetoothInfo.connectedDevices.length > 0 ? BluetoothInfo.connectedSummary : "on")
         + " · Network: " + (SystemStatus.networkConnected ? (NetworkInfo.activeWifi !== "" ? NetworkInfo.activeWifi : "connected") : "disconnected")
+        + (SystemStatus.vpnMode !== "off" ? " · VPN: " + SystemStatus.vpnMode : "")
 
     onClicked: Popups.toggle("connectivity", root.barScreen)
 
@@ -39,6 +40,14 @@ Pill {
             Layout.alignment: Qt.AlignVCenter
             text: BluetoothInfo.label
             color: BluetoothInfo.foreground
+            font.pixelSize: Theme.fontSizeIcon
+        }
+
+        StyledText {
+            visible: SystemStatus.vpnMode !== "off"
+            Layout.alignment: Qt.AlignVCenter
+            text: Theme.iconVpn
+            color: Theme.primary
             font.pixelSize: Theme.fontSizeIcon
         }
 

@@ -19,6 +19,8 @@ Singleton {
     // SSID whose password prompt is currently expanded in the popup.
     property string passwordSsid: ""
 
+    readonly property bool busy: networkActionProc.running
+
     property var state: ({
             wifiEnabled: false,
             activeWifi: "",
@@ -130,6 +132,14 @@ Singleton {
             return;
 
         networkActionProc.command = [Quickshell.shellDir + "/scripts/network-action.sh", "wifi-power", on ? "on" : "off"];
+        networkActionProc.running = true;
+    }
+
+    function setVpn(mode: string): void {
+        if (networkActionProc.running)
+            return;
+
+        networkActionProc.command = [Quickshell.shellDir + "/scripts/network-action.sh", "vpn", mode];
         networkActionProc.running = true;
     }
 

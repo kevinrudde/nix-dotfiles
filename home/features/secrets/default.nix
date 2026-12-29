@@ -1,6 +1,7 @@
 { sops
 , config
 , pkgs
+, lib
 , ...
 }: {
   sops = {
@@ -24,6 +25,13 @@
     secrets.ssh_hosts = {
       format = "yaml";
       mode = "0600";
+    };
+
+    # AirVPN WireGuard config, imported on demand by the quickshell VPN switch.
+    # The name doubles as the interface name NetworkManager derives from it.
+    secrets."airvpn.conf" = lib.mkIf (builtins.pathExists ./airvpn.conf) {
+      sopsFile = ./airvpn.conf;
+      format = "binary";
     };
   };
 

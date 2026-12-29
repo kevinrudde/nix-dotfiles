@@ -21,6 +21,10 @@ Singleton {
     readonly property int networkSignal: root.status.network ? Number(root.status.network.signal || 0) : 0
     readonly property bool networkConnected: root.status.network ? !!root.status.network.connected : false
 
+    readonly property string vpnMode: root.status.vpn ? String(root.status.vpn.mode || "off") : "off"
+    readonly property bool warpAvailable: root.status.vpn ? !!root.status.vpn.warp : false
+    readonly property bool airvpnAvailable: root.status.vpn ? !!root.status.vpn.airvpn : false
+
     // The glyph for whatever is carrying traffic, picked here rather than in
     // the script: Theme owns the icons, and NetworkInfo already knows which
     // one a given signal strength deserves.

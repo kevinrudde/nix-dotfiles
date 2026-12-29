@@ -166,6 +166,52 @@ BarPopup {
                 }
             }
 
+            Column {
+                width: parent.width
+                visible: SystemStatus.warpAvailable || SystemStatus.airvpnAvailable
+                spacing: Theme.popupSpacing
+
+                Caption {
+                    width: parent.width
+                    label: "VPN"
+                }
+
+                Row {
+                    width: parent.width
+                    spacing: 6
+
+                    Repeater {
+                        model: [
+                            {
+                                mode: "off",
+                                label: "Off",
+                                available: true
+                            },
+                            {
+                                mode: "warp",
+                                label: "WARP",
+                                available: SystemStatus.warpAvailable
+                            },
+                            {
+                                mode: "airvpn",
+                                label: "AirVPN",
+                                available: SystemStatus.airvpnAvailable
+                            }
+                        ]
+
+                        Chip {
+                            required property var modelData
+
+                            width: (parent.width - parent.spacing * 2) / 3
+                            text: modelData.label
+                            selected: SystemStatus.vpnMode === modelData.mode
+                            enabled: modelData.available && !NetworkInfo.busy
+                            onClicked: NetworkInfo.setVpn(modelData.mode)
+                        }
+                    }
+                }
+            }
+
             // Labelled by link type since this grid (and the DNS section
             // below) now follows whichever connection actually carries the
             // default route, wired or Wi-Fi — not necessarily the Wi-Fi

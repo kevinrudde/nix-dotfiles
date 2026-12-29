@@ -177,6 +177,7 @@ Singleton {
     readonly property string iconMouse: root.glyph(0xf037d)
 
     readonly property string iconEthernet: root.glyph(0xf0200)
+    readonly property string iconVpn: root.glyph(0xf099d)
     readonly property string iconWifi4: root.glyph(0xf0928)
     readonly property string iconWifi3: root.glyph(0xf0925)
     readonly property string iconWifi2: root.glyph(0xf0922)

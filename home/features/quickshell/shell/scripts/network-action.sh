@@ -3,6 +3,26 @@ set -euo pipefail
 
 action="${1:-}"
 
+airvpn_config="${XDG_CONFIG_HOME:-$HOME/.config}/sops-nix/secrets/airvpn.conf"
+
+airvpn_down() {
+  nmcli connection delete airvpn >/dev/null 2>&1 || true
+}
+
+# The profile only lives in /run, so the private key stays in sops and a
+# rotated secret applies on the next switch.
+airvpn_up() {
+  nmcli connection import --temporary type wireguard file "$airvpn_config" &&
+    nmcli connection modify --temporary airvpn \
+      connection.autoconnect no ipv4.dns-search "~." ipv4.dns-priority -50 &&
+    nmcli connection up airvpn
+}
+
+warp() {
+  command -v warp-cli >/dev/null 2>&1 || return 0
+  warp-cli "$1"
+}
+
 case "$action" in
   scan)
     nmcli dev wifi rescan
@@ -30,6 +50,26 @@ case "$action" in
     state="${2:-}"
     [[ "$state" == "on" || "$state" == "off" ]] || exit 2
     nmcli radio wifi "$state"
+    ;;
+  vpn)
+    mode="${2:-}"
+    [[ "$mode" == "off" || "$mode" == "warp" || "$mode" == "airvpn" ]] || exit 2
+
+    airvpn_down
+
+    case "$mode" in
+      off) warp disconnect ;;
+      warp) warp connect ;;
+      airvpn)
+        # WARP's policy route outranks WireGuard's, so both cannot be up.
+        warp disconnect
+        if ! airvpn_up; then
+          airvpn_down
+          notify-send "VPN" "AirVPN failed to connect"
+          exit 1
+        fi
+        ;;
+    esac
     ;;
   set-dns)
     connection="${2:-}"
