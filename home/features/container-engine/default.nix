@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   home.packages = [
@@ -6,7 +6,13 @@
   ];
 
   # Published ports bind to loopback unless -p names a host IP explicitly.
+  # `podman compose` otherwise takes the first docker-compose on PATH, which is
+  # a mise shim that fails in projects without a pinned compose version.
   xdg.configFile."containers/containers.conf".text = ''
+    [engine]
+    compose_providers = ["${lib.getExe pkgs.docker-compose}"]
+    compose_warning_logs = false
+
     [network]
     default_host_ips = ["127.0.0.1", "::1"]
   '';
