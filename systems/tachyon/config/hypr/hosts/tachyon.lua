@@ -5,7 +5,7 @@ local workspaces = require("conf.workspaces")
 -- `hyprctl monitors all -j`.
 hl.monitor({
   output = "desc:ASUSTek COMPUTER INC XG27WQ L9LMAS000340",
-  mode = "preferred",
+  mode = "2560x1440@165",
   position = "0x0",
   scale = "auto",
 })
@@ -14,7 +14,7 @@ hl.monitor({
 -- pixels wide at scale 1.
 hl.monitor({
   output = "desc:AOC 2460G4 0x0001473B",
-  mode = "preferred",
+  mode = "1920x1080@119.98",
   position = "-1920x0",
   scale = "auto",
 })
